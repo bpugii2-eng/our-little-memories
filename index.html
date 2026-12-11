@@ -1,0 +1,220 @@
+
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8dce7">
+<title>Our Little Memories ♡</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:linear-gradient(150deg,#fff7fa,#f7dce8);
+ color:#80445e;
+ font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+.container{max-width:460px;margin:auto;padding:22px 16px 45px}
+.hero{
+ text-align:center;background:#ffffffc9;
+ padding:35px 15px;border-radius:28px;
+ box-shadow:0 8px 25px #b76a8518;
+}
+h1{
+ font-family:Georgia,serif;
+ font-size:39px;font-weight:normal;
+ color:#d45d8a;margin:12px 0;
+}
+.hero p{font-family:Georgia,serif;font-style:italic}
+.heart{font-size:30px;color:#d45d8a}
+.names{
+ display:inline-block;background:#fbe5ee;
+ padding:9px 20px;border-radius:25px;
+ color:#c45580;margin-top:12px;
+}
+h2{font-family:Georgia,serif;font-weight:normal;margin-top:28px}
+.panel{
+ background:white;padding:18px;border-radius:22px;
+ box-shadow:0 8px 24px #b76a8512;
+}
+label{display:block;margin:13px 0 7px;font-size:14px}
+input,textarea{
+ width:100%;padding:13px;border:1px solid #efd3df;
+ border-radius:13px;background:#fffafd;
+ font:inherit;color:#80445e;
+}
+textarea{min-height:90px;resize:vertical}
+button{
+ border:0;border-radius:25px;padding:13px 18px;
+ background:#d45d8a;color:white;font-weight:bold;
+ cursor:pointer;
+}
+.save{width:100%;margin-top:15px}
+.memory{
+ background:white;padding:13px;margin-top:15px;
+ border-radius:20px;box-shadow:0 5px 20px #b76a8512;
+}
+.memory img{
+ width:100%;max-height:330px;object-fit:cover;
+ border-radius:14px;
+}
+.date{font-size:12px;color:#bd7893;margin:10px 0}
+.note{white-space:pre-wrap;line-height:1.5}
+.delete{background:#f9e6ee;color:#b84d78;margin-top:12px}
+.empty{text-align:center;padding:25px;color:#b47c93}
+.small{text-align:center;font-size:12px;color:#a9788c;margin-top:20px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+ <header class="hero">
+  <div class="heart">♡ ♥ ♡</div>
+  <h1>Our Little<br>Memories</h1>
+  <p>Every picture tells our story.</p>
+  <div class="names">You & Anujin ♡</div>
+ </header>
+
+ <h2>Add a little memory ✿</h2>
+
+ <section class="panel">
+  <form id="memoryForm">
+   <label for="date">Date</label>
+   <input type="date" id="date" required>
+
+   <label for="photo">Our photo</label>
+   <input type="file" id="photo" accept="image/*">
+
+   <label for="words">Write something...</label>
+   <textarea id="words" placeholder="Today was special because..."></textarea>
+
+   <button class="save" type="submit">Save our memory ♡</button>
+  </form>
+ </section>
+
+ <h2>Our days together 💗</h2>
+ <div id="memories">
+  <div class="empty">Your memories will appear here ♡</div>
+ </div>
+
+ <p class="small">Made with love, just for us ♡</p>
+</div>
+
+<script>
+const form = document.getElementById("memoryForm");
+const memories = document.getElementById("memories");
+const dateInput = document.getElementById("date");
+const photoInput = document.getElementById("photo");
+const wordsInput = document.getElementById("words");
+
+dateInput.value = new Date().toISOString().slice(0,10);
+
+let savedMemories = [];
+
+function loadMemories(){
+ try{
+  savedMemories = JSON.parse(localStorage.getItem("ourLittleMemories") || "[]");
+ }catch(e){
+  savedMemories = [];
+ }
+ renderMemories();
+}
+
+function saveMemories(){
+ localStorage.setItem("ourLittleMemories",JSON.stringify(savedMemories));
+}
+
+function renderMemories(){
+ memories.innerHTML = "";
+
+ if(savedMemories.length === 0){
+  memories.innerHTML =
+   '<div class="empty">Your memories will appear here ♡</div>';
+  return;
+ }
+
+ savedMemories.forEach((memory,index)=>{
+  const card = document.createElement("article");
+  card.className = "memory";
+
+  if(memory.photo){
+   const img = document.createElement("img");
+   img.src = memory.photo;
+   img.alt = "Our memory";
+   card.appendChild(img);
+  }
+
+  const date = document.createElement("div");
+  date.className = "date";
+  date.textContent = "♡ " + memory.date;
+  card.appendChild(date);
+
+  const note = document.createElement("div");
+  note.className = "note";
+  note.textContent = memory.words || "A little memory ♡";
+  card.appendChild(note);
+
+  const del = document.createElement("button");
+  del.className = "delete";
+  del.textContent = "Delete";
+  del.onclick = ()=>{
+   if(confirm("Delete this memory?")){
+    savedMemories.splice(index,1);
+    saveMemories();
+    renderMemories();
+   }
+  };
+  card.appendChild(del);
+
+  memories.appendChild(card);
+ });
+}
+
+form.addEventListener("submit",function(event){
+ event.preventDefault();
+
+ const file = photoInput.files[0];
+
+ function saveEntry(photoData){
+  const memory = {
+   date:dateInput.value,
+   words:wordsInput.value.trim(),
+   photo:photoData
+  };
+
+  savedMemories.unshift(memory);
+
+  try{
+   saveMemories();
+   renderMemories();
+   form.reset();
+   dateInput.value = new Date().toISOString().slice(0,10);
+   alert("Memory saved! ♡");
+  }catch(error){
+   savedMemories.shift();
+   alert("Storage is full. Try a smaller photo.");
+  }
+ }
+
+ if(file){
+  if(file.size > 2 * 1024 * 1024){
+   alert("Please choose a photo smaller than 2 MB.");
+   return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = ()=>saveEntry(reader.result);
+  reader.onerror = ()=>alert("Could not read this photo.");
+  reader.readAsDataURL(file);
+ }else{
+  saveEntry("");
+ }
+});
+
+loadMemories();
+</script>
+</body>
+</html>
